@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Inventory{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h2 fw-bold">Inventory & Emergency Stock</h1>
+    <p class="text-secondary mb-0">Batch-level stock tracking, expiry alerts, and facility emergency reserves.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('inventory_add') }}">+ Add inventory batch</a>
+</div>
+
+<!-- Search & Filters -->
+<div class="panel-card mb-4 p-3">
+  <form method="get" action="{{ url_for('inventory') }}" class="row g-2 align-items-center">
+    <div class="col-md-5">
+      <div class="input-group">
+        <span class="input-group-text bg-light text-muted">🔍</span>
+        <input type="text" class="form-control" name="q" value="{{ q }}" placeholder="Search by medicine, generic name, or batch...">
+      </div>
+    </div>
+    <div class="col-md-3">
+      <select class="form-select" name="expiry">
+        <option value="all" {% if expiry_filter == 'all' %}selected{% endif %}>All Expiry Statuses</option>
+        <option value="usable" {% if expiry_filter == 'usable' %}selected{% endif %}>Usable (&gt; {{ expiry_threshold_days }}d)</option>
+        <option value="expiring_soon" {% if expiry_filter == 'expiring_soon' %}selected{% endif %}>Expiring Soon (≤ {{ expiry_threshold_days }}d)</option>
+        <option value="expired" {% if expiry_filter == 'expired' %}selected{% endif %}>Expired Only</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select class="form-select" name="condition">
+        <option value="all" {% if condition_filter == 'all' %}selected{% endif %}>All Conditions</option>
+        <option value="Usable" {% if condition_filter == 'Usable' %}selected{% endif %}>Usable</option>
+        <option value="Quarantined" {% if condition_filter == 'Quarantined' %}selected{% endif %}>Quarantined</option>
+        <option value="Damaged" {% if condition_filter == 'Damaged' %}selected{% endif %}>Damaged</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-1">
+      <button type="submit" class="btn btn-primary w-100">Filter</button>
+      {% if q or expiry_filter != 'all' or condition_filter != 'all' %}
+        <a href="{{ url_for('inventory') }}" class="btn btn-outline-secondary" title="Reset filters">✕</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+<!-- Inventory Batches Table -->
+<div class="panel-card p-0 table-responsive mb-4">
+  <table class="table align-middle mb-0">
+    <thead>
+      <tr>
+        <th>Medicine / Batch</th>
+        <th>Expiry Date</th>
+        <th>Status</th>
+        <th>On Hand</th>
+        <th>Reserved</th>
+        <th>Available</th>
+        <th>Condition</th>
+        <th>Last Updated</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td>
+          <strong>{{ item.medicine.name }}</strong>
+          <div class="small text-secondary">{{ item.medicine.strength }} {{ item.medicine.dosage_form }} · Batch {{ item.batch_number }}</div>
+        </td>
+        <td>{{ item.expiry_date.strftime('%d %b %Y') }}</td>
+        <td>
+          {% if item.is_expired %}
+            <span class="badge text-bg-danger">Expired</span>
+          {% elif item.is_expiring_soon %}
+            <span class="badge text-bg-warning text-dark">Expiring ({{ item.days_to_expiry }}d)</span>
+          {% else %}
+            <span class="badge text-bg-success">Usable ({{ item.days_to_expiry }}d)</span>
+          {% endif %}
+        </td>
+        <td>{{ item.quantity_on_hand }} {{ item.medicine.unit }}</td>
+        <td>{{ item.reserved_quantity }}</td>
+        <td><strong>{{ item.available_quantity }}</strong></td>
+        <td>
+          <span class="badge {{ 'text-bg-success' if item.stock_condition == 'Usable' else 'text-bg-warning' }}">
+            {{ item.stock_condition }}
+          </span>
+        </td>
+        <td class="small text-secondary">{{ item.updated_at.strftime('%d %b %Y, %H:%M') }} UTC</td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="8" class="text-center text-secondary py-5">
+          {% if q or expiry_filter != 'all' or condition_filter != 'all' %}
+            No inventory matches your active filters. <a href="{{ url_for('inventory') }}">Clear filters</a>
+          {% else %}
+            No inventory recorded yet. Add your first batch.
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Facility Emergency Stock Reserves Section -->
+<div class="panel-card mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <div>
+      <h2 class="h5 fw-bold mb-1">🛡️ Protected Emergency Stock Reserves</h2>
+      <p class="small text-secondary mb-0">
+        Configurable minimum buffer kept strictly for this facility's emergency requirements.
+        Shareable stock = Usable stock − Emergency reserve − Transfer reserved.
+      </p>
+    </div>
+  </div>
+  {% if medicine_summaries %}
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Medicine</th>
+          <th>Usable Stock</th>
+          <th>Emergency Reserve</th>
+          <th>Transfer Reserved</th>
+          <th>Shareable Stock</th>
+          <th>Update Reserve</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for summary in medicine_summaries %}
+        {% set med = summary.medicine %}
+        <tr>
+          <td>
+            <strong>{{ med.name }}</strong>
+            <div class="small text-secondary">{{ med.strength }} {{ med.dosage_form }}</div>
+          </td>
+          <td>{{ summary.total_usable }} {{ med.unit }}</td>
+          <td>
+            <span class="badge text-bg-info text-dark fs-6">{{ summary.emergency_reserve }} {{ med.unit }}</span>
+          </td>
+          <td>{{ summary.transfer_reserved }} {{ med.unit }}</td>
+          <td>
+            <strong class="fs-6 {{ 'text-success' if summary.shareable_stock > 0 else 'text-muted' }}">
+              {{ summary.shareable_stock }} {{ med.unit }}
+            </strong>
+          </td>
+          <td style="max-width: 220px;">
+            <form method="post" action="{{ url_for('update_emergency_reserve') }}" class="d-flex gap-1 align-items-center">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="medicine_id" value="{{ med.id }}">
+              <input type="number" class="form-control form-control-sm" style="max-width: 100px;" name="reserve_quantity" min="0" value="{{ summary.emergency_reserve }}" required>
+              <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-secondary mb-0">Add inventory items to configure your facility's emergency stock reserves.</p>
+  {% endif %}
+</div>
+{% endblock %}

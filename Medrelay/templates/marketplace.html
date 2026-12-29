@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Open requests{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <p class="eyebrow text-primary">SUPPLY NETWORK MARKETPLACE</p>
+  <h1 class="h2 fw-bold">Open medicine requests</h1>
+  <p class="text-secondary mb-0">Browse and filter requests from other healthcare facilities to supply medicines from your available stock.</p>
+</div>
+
+<!-- Search & Filters -->
+<div class="panel-card mb-4 p-3">
+  <form method="get" action="{{ url_for('marketplace') }}" class="row g-2 align-items-center">
+    <div class="col-md-4">
+      <div class="input-group">
+        <span class="input-group-text bg-light text-muted">🔍</span>
+        <input type="text" class="form-control" name="q" value="{{ q }}" placeholder="Search medicine, facility, or city...">
+      </div>
+    </div>
+    <div class="col-md-3">
+      <select class="form-select" name="medicine_id">
+        <option value="">All Medicines</option>
+        {% for m in medicines %}
+          <option value="{{ m.id }}" {% if medicine_id == m.id %}selected{% endif %}>{{ m.name }} ({{ m.strength }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select class="form-select" name="urgency">
+        <option value="all" {% if urgency == 'all' %}selected{% endif %}>All Urgencies</option>
+        <option value="Critical" {% if urgency == 'Critical' %}selected{% endif %}>Critical</option>
+        <option value="High" {% if urgency == 'High' %}selected{% endif %}>High</option>
+        <option value="Routine" {% if urgency == 'Routine' %}selected{% endif %}>Routine</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select class="form-select" name="status">
+        <option value="all" {% if status == 'all' %}selected{% endif %}>Open & Partial</option>
+        <option value="Open" {% if status == 'Open' %}selected{% endif %}>Open Only</option>
+        <option value="Partially Fulfilled" {% if status == 'Partially Fulfilled' %}selected{% endif %}>Partially Fulfilled</option>
+      </select>
+    </div>
+    <div class="col-md-1 d-flex gap-1">
+      <button type="submit" class="btn btn-primary w-100">Go</button>
+      {% if q or medicine_id or urgency != 'all' or status != 'all' %}
+        <a href="{{ url_for('marketplace') }}" class="btn btn-outline-secondary" title="Reset filters">✕</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+<!-- Marketplace Requests Table -->
+<div class="panel-card p-0 table-responsive">
+  <table class="table align-middle mb-0">
+    <thead>
+      <tr>
+        <th>Medicine</th>
+        <th>Requesting Facility</th>
+        <th>Remaining Needed</th>
+        <th>Urgency</th>
+        <th>Required By</th>
+        <th>Priority</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in requests %}
+      {% set remaining = r.quantity_requested - r.quantity_fulfilled %}
+      <tr>
+        <td>
+          <strong>{{ r.medicine.name }}</strong>
+          <div class="small text-secondary">{{ r.medicine.strength }} · {{ r.medicine.dosage_form }}</div>
+        </td>
+        <td>
+          <strong>{{ r.requesting_facility.name }}</strong>
+          <div class="small text-secondary">{{ r.requesting_facility.city }}, {{ r.requesting_facility.state }}</div>
+        </td>
+        <td>
+          <strong>{{ remaining }}</strong> {{ r.medicine.unit }}
+          {% if r.status == 'Partially Fulfilled' %}
+            <div class="small text-muted">{{ r.quantity_fulfilled }} already fulfilled</div>
+          {% endif %}
+        </td>
+        <td>
+          <span class="badge {{ 'text-bg-danger' if r.urgency == 'Critical' else ('text-bg-warning' if r.urgency == 'High' else 'text-bg-secondary') }}">
+            {{ r.urgency }}
+          </span>
+        </td>
+        <td>{{ r.required_by.strftime('%d %b %Y, %H:%M') }} UTC</td>
+        <td><strong>{{ r.priority_score }}</strong></td>
+        <td>
+          <a class="btn btn-sm btn-primary" href="{{ url_for('request_detail', request_id=r.id) }}">View & Offer</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="7" class="text-center text-secondary py-5">
+          {% if q or medicine_id or urgency != 'all' or status != 'all' %}
+            No requests match your search criteria. <a href="{{ url_for('marketplace') }}">Clear filters</a>
+          {% else %}
+            No open requests from other facilities right now.
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

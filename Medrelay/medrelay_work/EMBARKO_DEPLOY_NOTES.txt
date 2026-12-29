@@ -1,0 +1,31 @@
+MedRelay - Embarko deployment package
+
+Startup target:
+  gunicorn --bind 0.0.0.0:${PORT:-8000} main:app
+
+ZIP paths are normalized for Linux so templates/, static/, and instance/
+extract as real directories. The obsolete empty pre-restore database backup
+has been excluded. The existing instance/medrelay.db is retained.
+
+Recommended environment variables:
+  APP_ENV=production
+  SECRET_KEY=<long random secret generated privately>
+
+Optional:
+  DATA_DIR=<Embarko persistent-volume mount path, only if configured>
+  DATABASE_URL=<external database URL, only if configured>
+  DEMO_MODE=1
+
+If SECRET_KEY is absent, MedRelay creates a strong random key in DATA_DIR
+(if configured) or the instance directory. For stable sessions across
+redeploys, configure SECRET_KEY or use persistent storage.
+
+Demo facility accounts:
+  demo.hospital@medrelay.local
+  demo.clinic@medrelay.local
+  demo.pharmacy@medrelay.local
+  demo.centre@medrelay.local
+
+Shared demo password: MedRelayDemo2026!
+
+Use fictional demonstration data only. Do not use real patient information.

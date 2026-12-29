@@ -1,0 +1,352 @@
+{
+  "schemaVersion": 1,
+  "platform": "CodeTrace",
+  "recordId": "d3da167b-7b1f-4fbb-a458-88eb49845df7",
+  "createdAt": "2026-12-29T15:49:20.479Z",
+  "project": "Medrelay",
+  "ownershipType": "personal",
+  "creator": {
+    "name": "Pushkar Zanwar",
+    "github": "developerpushkar01"
+  },
+  "declaredContributionPercent": 100,
+  "attributionPolicy": {
+    "type": "single-personal-declaration",
+    "individual": {
+      "name": "Pushkar Zanwar",
+      "github": "developerpushkar01"
+    },
+    "otherPersonalContributorsAllowed": false,
+    "githubAuthorsAttributedToRegistrant": false
+  },
+  "fileFingerprintAlgorithm": "SHA-256",
+  "fileFingerprints": [
+    {
+      "path": "Medrelay/app.py",
+      "size": 51871,
+      "hash": "3d29bb265dcf8b74c18a039396e94911ed7ada09ef0457430b3cfc3a87c3791e",
+      "extension": ".py",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/main.py",
+      "size": 20,
+      "hash": "aaa2e52024247281e79c49aa30642bc89c8400c2951fdcf46ac01608d43fa76d",
+      "extension": ".py",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/medrelay_work/app.py",
+      "size": 51871,
+      "hash": "3d29bb265dcf8b74c18a039396e94911ed7ada09ef0457430b3cfc3a87c3791e",
+      "extension": ".py",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/medrelay_work/main.py",
+      "size": 20,
+      "hash": "aaa2e52024247281e79c49aa30642bc89c8400c2951fdcf46ac01608d43fa76d",
+      "extension": ".py",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/medrelay_work/README.md",
+      "size": 7620,
+      "hash": "3b1430c846085301792b14fda3320dd2f06db4c7a573a312e108bb48dd830a2b",
+      "extension": ".md",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/medrelay_work/static/style.css",
+      "size": 5906,
+      "hash": "58ce108d32e26b4bd0a85117f55108a6e879bbcc69c760c8e61a17ac287820eb",
+      "extension": ".css",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/medrelay_work/templates/admin_facilities.html",
+      "size": 2023,
+      "hash": "91d96e6363d7d068d9dccd6d1e4484b0c3143c0b40e89953c18a9127493ef1a7",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/medrelay_work/templates/admin_setup.html",
+      "size": 1625,
+      "hash": "51610491014eaf55be2510398a4d85bca2e534222cd46de9d54863d0aa916352",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/medrelay_work/templates/base.html",
+      "size": 3157,
+      "hash": "1194cb6166d781f134881cb0030309dd24c65cf0fefdc42e1ecb4c5767866040",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/medrelay_work/templates/dashboard_admin.html",
+      "size": 1217,
+      "hash": "9a7918eb444d4c5aefa22cb114949fbbc0bcd3228bb043f802a1be30fb07c48a",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/medrelay_work/templates/dashboard_facility.html",
+      "size": 3147,
+      "hash": "887137d9055dbf63eacd4b9c1f07c009f093ac438261067e726bf7fe6cae5643",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/medrelay_work/templates/demo_access.html",
+      "size": 5388,
+      "hash": "f6c1d657bdb25de5b7dabb25271926c7d384084ba559320040f2f97782d5cf2c",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/medrelay_work/templates/error.html",
+      "size": 323,
+      "hash": "3d2a0efca4fd7d72dc68cbc3f5597790f6b71e163812e6c2cc4c218adaeddc7d",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/medrelay_work/templates/index.html",
+      "size": 3951,
+      "hash": "6bf3c7f701e84dc76c76c4104e056a4f45a9fb9ff5c47810baf4a3c07eed4e6f",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/medrelay_work/templates/inventory.html",
+      "size": 6995,
+      "hash": "cd733800d60ad0801fd466579bb5e95a1d65c9e86ab412a9342c13d430beb17c",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/medrelay_work/templates/inventory_add.html",
+      "size": 1578,
+      "hash": "4a0b554ea7e0b21d15cb27933610dd87cfc7d8ebe7edd1cbad4853d120ae816e",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/medrelay_work/templates/login.html",
+      "size": 861,
+      "hash": "3d12f352b8416a775f9391c822c64aaa6d54a2de39d4bbe2246b64b663252dc4",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/medrelay_work/templates/marketplace.html",
+      "size": 4532,
+      "hash": "2967055d69231624fb87ca1f2c1d5d536fdbd6464a13d240778bab4f06eebde7",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/medrelay_work/templates/medicines.html",
+      "size": 2746,
+      "hash": "1f1a9e241bbbe0d869d8a422e939b4ed0ded26d2bef5462d0f17408b1c35dadb",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/medrelay_work/templates/pending.html",
+      "size": 630,
+      "hash": "018fdd6e241dc76b308a5eac7c39c79680b98b418d8492ba1c3d8ae57b4667cf",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/medrelay_work/templates/register.html",
+      "size": 2781,
+      "hash": "60d93ff248e7cbf1db38efba76c2a7c7bf2b51fc48d0bd3b9a0082d669c821a0",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/medrelay_work/templates/reports.html",
+      "size": 1141,
+      "hash": "9051a23575eed0dda6f219f94e999a977bc057f245f927fe41931120827eb56b",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/medrelay_work/templates/requests.html",
+      "size": 4623,
+      "hash": "403872ac42e36fb4897cc1b60f4db6177082e7b1b4eeee1235995d7b8e0a835a",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/medrelay_work/templates/request_detail.html",
+      "size": 17694,
+      "hash": "c50f81d34d12df70d303471e2a846f79d892cda9ff3bfaf6a1d80c46f69c49d0",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/medrelay_work/templates/request_new.html",
+      "size": 1977,
+      "hash": "967a4f674c74a139051c3b02493781e56d18a76019788c859fe0c2ad7cfea64d",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/README.md",
+      "size": 7620,
+      "hash": "3b1430c846085301792b14fda3320dd2f06db4c7a573a312e108bb48dd830a2b",
+      "extension": ".md",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/static/style.css",
+      "size": 5906,
+      "hash": "58ce108d32e26b4bd0a85117f55108a6e879bbcc69c760c8e61a17ac287820eb",
+      "extension": ".css",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/templates/admin_facilities.html",
+      "size": 2023,
+      "hash": "91d96e6363d7d068d9dccd6d1e4484b0c3143c0b40e89953c18a9127493ef1a7",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/templates/admin_setup.html",
+      "size": 1625,
+      "hash": "51610491014eaf55be2510398a4d85bca2e534222cd46de9d54863d0aa916352",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/templates/base.html",
+      "size": 3157,
+      "hash": "1194cb6166d781f134881cb0030309dd24c65cf0fefdc42e1ecb4c5767866040",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/templates/dashboard_admin.html",
+      "size": 1217,
+      "hash": "9a7918eb444d4c5aefa22cb114949fbbc0bcd3228bb043f802a1be30fb07c48a",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/templates/dashboard_facility.html",
+      "size": 3147,
+      "hash": "887137d9055dbf63eacd4b9c1f07c009f093ac438261067e726bf7fe6cae5643",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/templates/demo_access.html",
+      "size": 5388,
+      "hash": "f6c1d657bdb25de5b7dabb25271926c7d384084ba559320040f2f97782d5cf2c",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/templates/error.html",
+      "size": 323,
+      "hash": "3d2a0efca4fd7d72dc68cbc3f5597790f6b71e163812e6c2cc4c218adaeddc7d",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/templates/index.html",
+      "size": 3951,
+      "hash": "6bf3c7f701e84dc76c76c4104e056a4f45a9fb9ff5c47810baf4a3c07eed4e6f",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/templates/inventory.html",
+      "size": 6995,
+      "hash": "cd733800d60ad0801fd466579bb5e95a1d65c9e86ab412a9342c13d430beb17c",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/templates/inventory_add.html",
+      "size": 1578,
+      "hash": "4a0b554ea7e0b21d15cb27933610dd87cfc7d8ebe7edd1cbad4853d120ae816e",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/templates/login.html",
+      "size": 861,
+      "hash": "3d12f352b8416a775f9391c822c64aaa6d54a2de39d4bbe2246b64b663252dc4",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/templates/marketplace.html",
+      "size": 4532,
+      "hash": "2967055d69231624fb87ca1f2c1d5d536fdbd6464a13d240778bab4f06eebde7",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/templates/medicines.html",
+      "size": 2746,
+      "hash": "1f1a9e241bbbe0d869d8a422e939b4ed0ded26d2bef5462d0f17408b1c35dadb",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/templates/pending.html",
+      "size": 630,
+      "hash": "018fdd6e241dc76b308a5eac7c39c79680b98b418d8492ba1c3d8ae57b4667cf",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/templates/register.html",
+      "size": 2781,
+      "hash": "60d93ff248e7cbf1db38efba76c2a7c7bf2b51fc48d0bd3b9a0082d669c821a0",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/templates/reports.html",
+      "size": 1141,
+      "hash": "9051a23575eed0dda6f219f94e999a977bc057f245f927fe41931120827eb56b",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/templates/requests.html",
+      "size": 4623,
+      "hash": "403872ac42e36fb4897cc1b60f4db6177082e7b1b4eeee1235995d7b8e0a835a",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/templates/request_detail.html",
+      "size": 17694,
+      "hash": "c50f81d34d12df70d303471e2a846f79d892cda9ff3bfaf6a1d80c46f69c49d0",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    },
+    {
+      "path": "Medrelay/templates/request_new.html",
+      "size": 1977,
+      "hash": "967a4f674c74a139051c3b02493781e56d18a76019788c859fe0c2ad7cfea64d",
+      "extension": ".html",
+      "attribution": "single-personal-declaration"
+    }
+  ],
+  "note": "Embedded provenance metadata. This is not a legal ownership certificate. Preserve the separately downloaded CodeTrace record as the external reference.",
+  "integrity": {
+    "algorithm": "SHA-256",
+    "payloadChecksum": "39405639469f7024ed655900a5ca208ba232f12fb6cbb9cb2007b8d5e8e4cab6"
+  }
+}

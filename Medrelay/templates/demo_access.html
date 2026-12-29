@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Demo Access{% endblock %}
+{% block content %}
+<section class="demo-hero p-4 p-lg-5 mb-4">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-8">
+      <div class="demo-eyebrow mb-2">EMBARKO · EVALUATOR ACCESS</div>
+      <h1 class="display-5 fw-bold mb-3">Explore MedRelay</h1>
+      <p class="lead mb-4">Try the platform through dedicated demonstration accounts for different healthcare facility roles.</p>
+      <a class="btn btn-light btn-lg fw-semibold" href="{{ url_for('login') }}">Open MedRelay Login <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="col-lg-4 d-none d-lg-flex justify-content-center">
+      <div class="demo-emblem" aria-hidden="true">＋</div>
+    </div>
+  </div>
+</section>
+
+<div class="row g-3 mb-4">
+  <div class="col-12">
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-2">
+      <div><div class="demo-section-label">DEMONSTRATION ACCOUNTS</div><h2 class="h3 fw-bold mb-0">Choose a facility role</h2></div>
+      <span class="badge rounded-pill text-bg-success-subtle border border-success-subtle px-3 py-2">4 demo accounts</span>
+    </div>
+    <p class="text-secondary">Each account opens a separate facility workspace with sample demonstration data.</p>
+  </div>
+  {% for account in demo_accounts %}
+  <div class="col-md-6">
+    <article class="demo-account-card h-100">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="demo-role-icon">{% if account.role == 'Hospital' %}H{% elif account.role == 'Clinic' %}C{% elif account.role == 'Pharmacy' %}P{% else %}HC{% endif %}</div>
+        <div><div class="demo-section-label">FACILITY ACCOUNT</div><h3 class="h5 fw-bold mb-0">{{ account.role }}</h3></div>
+      </div>
+      <label class="form-label small text-secondary mb-1">Login ID</label>
+      <div class="input-group">
+        <input class="form-control demo-copy-field" value="{{ account.email }}" readonly aria-label="{{ account.role }} login ID">
+        <button class="btn btn-outline-primary" type="button" data-copy="{{ account.email }}">Copy ID</button>
+      </div>
+    </article>
+  </div>
+  {% endfor %}
+</div>
+
+<section class="demo-password-card mb-4">
+  <div class="row align-items-center g-3">
+    <div class="col-lg-7">
+      <div class="demo-section-label">SHARED DEMO PASSWORD</div>
+      <h2 class="h4 fw-bold mb-1">One password for all four accounts</h2>
+      <p class="text-secondary mb-0">Use this password with any of the facility login IDs above.</p>
+    </div>
+    <div class="col-lg-5">
+      <div class="input-group input-group-lg">
+        <input id="demoPassword" class="form-control demo-copy-field fw-semibold" value="{{ demo_password }}" readonly aria-label="Shared demo password">
+        <button class="btn btn-primary" type="button" data-copy-target="demoPassword">Copy Password</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel-card mb-4">
+  <div class="demo-section-label">QUICK START</div>
+  <h2 class="h4 fw-bold mb-3">How to access the demo</h2>
+  <div class="row g-3">
+    <div class="col-md-4"><div class="demo-step"><span>01</span><strong>Select an account</strong><p>Choose Hospital, Clinic, Pharmacy or Healthcare Centre.</p></div></div>
+    <div class="col-md-4"><div class="demo-step"><span>02</span><strong>Copy credentials</strong><p>Copy the selected login ID and shared password.</p></div></div>
+    <div class="col-md-4"><div class="demo-step"><span>03</span><strong>Explore MedRelay</strong><p>Sign in and explore the facility dashboard and workflows.</p></div></div>
+  </div>
+  <a class="btn btn-primary mt-3" href="{{ url_for('login') }}">Continue to Login</a>
+</section>
+
+<div class="alert alert-info border-0 small mb-0" role="note">
+  <strong>Demo environment:</strong> These accounts are intended for project evaluation and contain sample data only. Do not enter real patient information or sensitive personal data. Actions performed in the demo may change shared demonstration records.
+</div>
+<div id="copyToast" class="demo-copy-toast" role="status" aria-live="polite"></div>
+<script>
+(() => {
+  const toast = document.getElementById('copyToast');
+  let toastTimer;
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+  }
+  async function copyText(value) {
+    try {
+      await navigator.clipboard.writeText(value);
+      showToast('Copied to clipboard');
+    } catch (error) {
+      const helper = document.createElement('textarea');
+      helper.value = value;
+      helper.style.position = 'fixed'; helper.style.opacity = '0';
+      document.body.appendChild(helper); helper.select();
+      const copied = document.execCommand('copy'); helper.remove();
+      showToast(copied ? 'Copied to clipboard' : 'Copy failed. Please select and copy manually.');
+    }
+  }
+  document.querySelectorAll('[data-copy]').forEach(button => {
+    button.addEventListener('click', () => copyText(button.dataset.copy));
+  });
+  document.querySelectorAll('[data-copy-target]').forEach(button => {
+    button.addEventListener('click', () => {
+      const input = document.getElementById(button.dataset.copyTarget);
+      if (input) copyText(input.value);
+    });
+  });
+})();
+</script>
+{% endblock %}

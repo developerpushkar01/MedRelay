@@ -1,0 +1,341 @@
+{% extends "base.html" %}
+{% block title %}Request details{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+  <div>
+    <p class="eyebrow text-primary">MEDICINE REQUEST #{{ med_request.id }}</p>
+    <h1 class="h2 fw-bold">{{ med_request.medicine.name }}</h1>
+    <p class="text-secondary mb-0">{{ med_request.medicine.strength }} · {{ med_request.medicine.dosage_form }} · Requested by <strong>{{ med_request.requesting_facility.name }}</strong> ({{ med_request.requesting_facility.city }})</p>
+  </div>
+  <div class="d-flex flex-column align-items-end gap-1">
+    <span class="badge fs-6 {{ 'text-bg-danger' if med_request.urgency == 'Critical' else ('text-bg-warning' if med_request.urgency == 'High' else 'text-bg-secondary') }}">
+      {{ med_request.urgency }} Priority · Score {{ med_request.priority_score }}
+    </span>
+    <span class="badge {{ 'text-bg-success' if med_request.status == 'Fulfilled' else ('text-bg-warning text-dark' if med_request.status == 'Partially Fulfilled' else 'text-bg-primary') }}">
+      {{ med_request.status }}
+    </span>
+  </div>
+</div>
+
+<!-- Request Summary Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-label">Quantity Requested</div>
+      <div class="stat-number">{{ med_request.quantity_requested }}</div>
+      <div class="small text-secondary">{{ med_request.medicine.unit }} total</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-label">Fulfilled (Received)</div>
+      <div class="stat-number text-success">{{ med_request.quantity_fulfilled }}</div>
+      <div class="small text-secondary">{{ ((med_request.quantity_fulfilled / med_request.quantity_requested) * 100)|round|int }}% complete</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-label">Active / In-Transit</div>
+      <div class="stat-number text-primary">{{ med_request.active_reserved_quantity }}</div>
+      <div class="small text-secondary">Accepted &amp; Dispatched</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-label">Remaining Needed</div>
+      <div class="stat-number {{ 'text-danger' if med_request.remaining_needed_quantity > 0 else 'text-muted' }}">
+        {{ med_request.remaining_needed_quantity }}
+      </div>
+      <div class="small text-secondary">{{ med_request.medicine.unit }} unreserved</div>
+    </div>
+  </div>
+</div>
+
+<!-- Multi-Facility Fulfilment Progress Breakdown -->
+<div class="panel-card mb-4">
+  <h2 class="h5 fw-bold mb-2">Multi-Facility Request Fulfilment Progress</h2>
+  <div class="progress mb-3" style="height: 14px;">
+    {% set fulfilled_pct = ((med_request.quantity_fulfilled / med_request.quantity_requested) * 100)|round|int %}
+    {% set reserved_pct = ((med_request.active_reserved_quantity / med_request.quantity_requested) * 100)|round|int %}
+    <div class="progress-bar bg-success" role="progressbar" style="width: {{ fulfilled_pct }}%" title="Fulfilled: {{ med_request.quantity_fulfilled }}"></div>
+    <div class="progress-bar bg-primary progress-bar-striped progress-bar-animated" role="progressbar" style="width: {{ reserved_pct }}%" title="In-Transit / Reserved: {{ med_request.active_reserved_quantity }}"></div>
+  </div>
+  <div class="d-flex flex-wrap justify-content-between small text-secondary">
+    <span><span class="badge text-bg-success me-1">■</span> Received: <strong>{{ med_request.quantity_fulfilled }} {{ med_request.medicine.unit }}</strong></span>
+    <span><span class="badge text-bg-primary me-1">■</span> Active in-transit: <strong>{{ med_request.active_reserved_quantity }} {{ med_request.medicine.unit }}</strong></span>
+    <span><span class="badge text-bg-secondary me-1">■</span> Remaining needed: <strong>{{ med_request.remaining_needed_quantity }} {{ med_request.medicine.unit }}</strong></span>
+  </div>
+</div>
+
+<div class="panel-card mb-4">
+  <h2 class="h5 fw-bold">Clinical &amp; Operational Need</h2>
+  <p class="mb-1">{{ med_request.reason }}</p>
+  <div class="small text-secondary mt-2">Required by: <strong>{{ med_request.required_by.strftime('%d %b %Y, %H:%M') }} UTC</strong></div>
+</div>
+
+<!-- Requesting Facility View: Supply Offers & Transfer Tracking Timelines -->
+{% if med_request.requesting_facility_id == current_user.facility_id %}
+<div class="panel-card mb-4">
+  <h2 class="h5 fw-bold mb-1">Incoming Supply Offers &amp; Multi-Facility Transfers</h2>
+  <p class="small text-secondary mb-3">
+    Multiple facilities can supply partial quantities. Accepting an offer reserves stock. The supplier marks it dispatched, and your facility confirms receipt to complete fulfilment.
+  </p>
+  {% if offers %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Supplier</th>
+            <th>Quantity</th>
+            <th>Transfer Tracking Timeline</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in offers %}
+          <tr>
+            <td style="min-width: 170px;">
+              <strong>{{ t.supplier_facility.name }}</strong>
+              <div class="small text-secondary">{{ t.supplier_facility.city }}, {{ t.supplier_facility.state }}</div>
+            </td>
+            <td>
+              <strong class="fs-6">{{ t.quantity }}</strong> {{ med_request.medicine.unit }}
+            </td>
+            <td style="min-width: 250px;">
+              <!-- Transfer Tracking Timeline -->
+              <div class="transfer-timeline">
+                <div class="timeline-step completed">
+                  <strong>Offered</strong>
+                  <span class="timeline-time">{{ t.created_at.strftime('%d %b %Y, %H:%M') }} UTC</span>
+                </div>
+                {% if t.status == 'Rejected' %}
+                  <div class="timeline-step">
+                    <span class="text-danger fw-bold">Offer Declined</span>
+                  </div>
+                {% elif t.status == 'Cancelled' %}
+                  <div class="timeline-step">
+                    <span class="text-muted fw-bold">Transfer Cancelled</span>
+                  </div>
+                {% else %}
+                  <div class="timeline-step {{ 'completed' if t.accepted_at else ('active' if t.status == 'Offered' else '') }}">
+                    <strong>Accepted &amp; Reserved</strong>
+                    {% if t.accepted_at %}
+                      <span class="timeline-time">{{ t.accepted_at.strftime('%d %b %Y, %H:%M') }} UTC</span>
+                    {% else %}
+                      <span class="timeline-time text-muted">Pending acceptance</span>
+                    {% endif %}
+                  </div>
+                  <div class="timeline-step {{ 'completed' if t.dispatched_at else ('active' if t.status == 'Accepted' else '') }}">
+                    <strong>Dispatched</strong>
+                    {% if t.dispatched_at %}
+                      <span class="timeline-time">{{ t.dispatched_at.strftime('%d %b %Y, %H:%M') }} UTC</span>
+                    {% else %}
+                      <span class="timeline-time text-muted">Awaiting dispatch</span>
+                    {% endif %}
+                  </div>
+                  <div class="timeline-step {{ 'completed' if t.received_at else ('active' if t.status == 'Dispatched' else '') }}">
+                    <strong>Received &amp; Fulfilled</strong>
+                    {% if t.received_at %}
+                      <span class="timeline-time">{{ t.received_at.strftime('%d %b %Y, %H:%M') }} UTC</span>
+                    {% else %}
+                      <span class="timeline-time text-muted">Awaiting receipt confirmation</span>
+                    {% endif %}
+                  </div>
+                {% endif %}
+              </div>
+            </td>
+            <td>
+              <span class="badge {{ 'text-bg-success' if t.status == 'Received' else ('text-bg-primary' if t.status == 'Dispatched' else ('text-bg-info text-dark' if t.status == 'Accepted' else ('text-bg-warning text-dark' if t.status == 'Offered' else 'text-bg-secondary'))) }}">
+                {{ t.status }}
+              </span>
+            </td>
+            <td>
+              <div class="d-flex flex-wrap gap-1">
+                {% if t.status == 'Offered' %}
+                  {% if med_request.remaining_needed_quantity > 0 and t.quantity <= med_request.remaining_needed_quantity %}
+                    <form method="post" action="{{ url_for('transfer_action', transfer_id=t.id, action='accept') }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button class="btn btn-sm btn-success">Accept &amp; Reserve</button>
+                    </form>
+                  {% elif med_request.remaining_needed_quantity == 0 %}
+                    <span class="badge text-bg-secondary small">Request already covered</span>
+                  {% else %}
+                    <span class="small text-danger">Exceeds needed {{ med_request.remaining_needed_quantity }}</span>
+                  {% endif %}
+                  <form method="post" action="{{ url_for('transfer_action', transfer_id=t.id, action='reject') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-sm btn-outline-secondary">Decline</button>
+                  </form>
+                {% endif %}
+                {% if t.status == 'Dispatched' %}
+                  <form method="post" action="{{ url_for('transfer_action', transfer_id=t.id, action='receive') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-sm btn-primary">Confirm Receipt</button>
+                  </form>
+                {% endif %}
+                {% if t.status in ['Offered', 'Accepted'] %}
+                  <form method="post" action="{{ url_for('transfer_action', transfer_id=t.id, action='cancel') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-sm btn-outline-danger" title="Cancel this transfer">Cancel</button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-secondary mb-0">No supply offers received yet. Matching facilities can inspect your request and offer stock.</p>
+  {% endif %}
+</div>
+{% endif %}
+
+<!-- Matching Facilities & Available Network Stock -->
+{% if med_request.status in ['Open', 'Partially Fulfilled'] %}
+<div class="panel-card mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+    <div>
+      <h2 class="h5 fw-bold mb-1">Matching Facilities in Supply Network</h2>
+      <p class="small text-secondary mb-0">
+        Matches consider exact catalogue item, usable unexpired batches, and facility emergency reserve protections.
+      </p>
+    </div>
+  </div>
+  {% if matches %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Facility</th>
+            <th>Location</th>
+            <th>Shareable Stock</th>
+            <th>Batch Expiry</th>
+            <th>Offer Stock</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for match in matches %}
+          {% set item = match.item %}
+          <tr>
+            <td>
+              <strong>{{ item.facility.name }}</strong>
+              <div class="small text-secondary">{{ item.facility.facility_type }}</div>
+            </td>
+            <td>
+              {{ item.facility.city }}, {{ item.facility.state }}
+              {% if match.distance is not none %}
+                <div class="small text-secondary">{{ '%.1f'|format(match.distance) }} km away</div>
+              {% endif %}
+            </td>
+            <td>
+              <strong>{{ match.shareable_quantity }}</strong> {{ item.medicine.unit }}
+              <div class="small text-muted">Excludes emergency reserve</div>
+            </td>
+            <td>
+              {{ item.expiry_date.strftime('%d %b %Y') }}
+              {% if item.is_expiring_soon %}
+                <span class="badge text-bg-warning text-dark ms-1">Expiring soon</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if current_user.facility_id == item.facility_id %}
+                {% set max_offer = [match.shareable_quantity, med_request.quantity_requested - med_request.quantity_fulfilled]|min %}
+                {% if max_offer > 0 %}
+                  <form method="post" action="{{ url_for('offer_stock', request_id=med_request.id, item_id=item.id) }}" class="d-flex gap-1 align-items-center">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input class="form-control form-control-sm" style="max-width:90px" type="number" name="quantity" min="1" max="{{ max_offer }}" value="{{ max_offer }}" required>
+                    <button class="btn btn-sm btn-primary">Offer</button>
+                  </form>
+                {% else %}
+                  <span class="small text-muted">Request fulfilled or reserve reached</span>
+                {% endif %}
+              {% else %}
+                <span class="small text-secondary">Available from network partner</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-mini">
+      No shareable matching stock is currently available across the network. Matching stock must be unexpired, usable, and above the facility's protected emergency reserve.
+    </div>
+  {% endif %}
+</div>
+{% endif %}
+
+<!-- Supplying Facility View: Your Offer Status & Transfer Timeline -->
+{% if offers and current_user.facility_id != med_request.requesting_facility_id %}
+<div class="panel-card mb-4">
+  <h2 class="h5 fw-bold mb-3">Your Transfer Progress &amp; Tracking Timeline</h2>
+  {% for t in offers if t.supplier_facility_id == current_user.facility_id %}
+    <div class="border rounded p-3 mb-3 bg-light">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+        <div>
+          <strong class="fs-6">{{ t.quantity }} {{ med_request.medicine.unit }}</strong>
+          <span class="text-secondary">· Transfer #{{ t.id }} to {{ med_request.requesting_facility.name }}</span>
+        </div>
+        <div>
+          <span class="badge fs-6 {{ 'text-bg-success' if t.status == 'Received' else ('text-bg-primary' if t.status == 'Dispatched' else ('text-bg-info text-dark' if t.status == 'Accepted' else ('text-bg-warning text-dark' if t.status == 'Offered' else 'text-bg-secondary'))) }}">
+            {{ t.status }}
+          </span>
+          {% if t.status == 'Accepted' %}
+            <form class="d-inline ms-2" method="post" action="{{ url_for('transfer_action', transfer_id=t.id, action='dispatch') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-primary">Mark Dispatched</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Timeline for Supplier -->
+      <div class="transfer-timeline">
+        <div class="timeline-step completed">
+          <strong>Offer Submitted</strong>
+          <span class="timeline-time">{{ t.created_at.strftime('%d %b %Y, %H:%M') }} UTC</span>
+        </div>
+        {% if t.status == 'Rejected' %}
+          <div class="timeline-step">
+            <span class="text-danger fw-bold">Offer Declined by Requesting Facility</span>
+          </div>
+        {% elif t.status == 'Cancelled' %}
+          <div class="timeline-step">
+            <span class="text-muted fw-bold">Transfer Cancelled</span>
+          </div>
+        {% else %}
+          <div class="timeline-step {{ 'completed' if t.accepted_at else ('active' if t.status == 'Offered' else '') }}">
+            <strong>Accepted &amp; Stock Reserved</strong>
+            {% if t.accepted_at %}
+              <span class="timeline-time">{{ t.accepted_at.strftime('%d %b %Y, %H:%M') }} UTC</span>
+            {% else %}
+              <span class="timeline-time text-muted">Awaiting requester's acceptance</span>
+            {% endif %}
+          </div>
+          <div class="timeline-step {{ 'completed' if t.dispatched_at else ('active' if t.status == 'Accepted' else '') }}">
+            <strong>Dispatched from your facility</strong>
+            {% if t.dispatched_at %}
+              <span class="timeline-time">{{ t.dispatched_at.strftime('%d %b %Y, %H:%M') }} UTC</span>
+            {% else %}
+              <span class="timeline-time text-muted">Action needed: Mark as dispatched when handed to courier/logistics</span>
+            {% endif %}
+          </div>
+          <div class="timeline-step {{ 'completed' if t.received_at else ('active' if t.status == 'Dispatched' else '') }}">
+            <strong>Confirmed Received by {{ med_request.requesting_facility.name }}</strong>
+            {% if t.received_at %}
+              <span class="timeline-time">{{ t.received_at.strftime('%d %b %Y, %H:%M') }} UTC</span>
+            {% else %}
+              <span class="timeline-time text-muted">In transit to destination facility</span>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

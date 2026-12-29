@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Medicine requests{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h2 fw-bold">Medicine Requests</h1>
+    <p class="text-secondary mb-0">Track your facility's supply requests, multi-facility fulfillments, and incoming offers.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('request_new') }}">+ New request</a>
+</div>
+
+<!-- Search & Filters -->
+<div class="panel-card mb-4 p-3">
+  <form method="get" action="{{ url_for('requests_list') }}" class="row g-2 align-items-center">
+    <div class="col-md-5">
+      <div class="input-group">
+        <span class="input-group-text bg-light text-muted">🔍</span>
+        <input type="text" class="form-control" name="q" value="{{ q }}" placeholder="Search by medicine or generic name...">
+      </div>
+    </div>
+    <div class="col-md-3">
+      <select class="form-select" name="status">
+        <option value="all" {% if status == 'all' %}selected{% endif %}>All Statuses</option>
+        <option value="Open" {% if status == 'Open' %}selected{% endif %}>Open</option>
+        <option value="Partially Fulfilled" {% if status == 'Partially Fulfilled' %}selected{% endif %}>Partially Fulfilled</option>
+        <option value="Fulfilled" {% if status == 'Fulfilled' %}selected{% endif %}>Fulfilled</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select class="form-select" name="urgency">
+        <option value="all" {% if urgency == 'all' %}selected{% endif %}>All Urgencies</option>
+        <option value="Critical" {% if urgency == 'Critical' %}selected{% endif %}>Critical</option>
+        <option value="High" {% if urgency == 'High' %}selected{% endif %}>High</option>
+        <option value="Routine" {% if urgency == 'Routine' %}selected{% endif %}>Routine</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-1">
+      <button type="submit" class="btn btn-primary w-100">Filter</button>
+      {% if q or status != 'all' or urgency != 'all' %}
+        <a href="{{ url_for('requests_list') }}" class="btn btn-outline-secondary" title="Reset filters">✕</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+<!-- Requests Table -->
+<div class="panel-card p-0 table-responsive">
+  <table class="table align-middle mb-0">
+    <thead>
+      <tr>
+        <th>Medicine</th>
+        <th>Quantity</th>
+        <th>Urgency</th>
+        <th>Required By</th>
+        <th>Fulfilment Progress</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in requests %}
+      <tr>
+        <td>
+          <strong>{{ r.medicine.name }}</strong>
+          <div class="small text-secondary">{{ r.medicine.strength }} · {{ r.medicine.dosage_form }}</div>
+        </td>
+        <td>{{ r.quantity_requested }} {{ r.medicine.unit }}</td>
+        <td>
+          <span class="badge {{ 'text-bg-danger' if r.urgency == 'Critical' else ('text-bg-warning' if r.urgency == 'High' else 'text-bg-secondary') }}">
+            {{ r.urgency }}
+          </span>
+          <div class="small text-secondary">Score {{ r.priority_score }}</div>
+        </td>
+        <td>{{ r.required_by.strftime('%d %b %Y, %H:%M') }} UTC</td>
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            <strong>{{ r.quantity_fulfilled }}</strong> / {{ r.quantity_requested }} {{ r.medicine.unit }}
+            {% if r.status == 'Partially Fulfilled' %}
+              <span class="badge text-bg-warning text-dark small">Partial</span>
+            {% elif r.status == 'Fulfilled' %}
+              <span class="badge text-bg-success small">Complete</span>
+            {% endif %}
+          </div>
+        </td>
+        <td>
+          <span class="badge {{ 'text-bg-success' if r.status == 'Fulfilled' else ('text-bg-info text-dark' if r.status == 'Partially Fulfilled' else 'text-bg-primary') }}">
+            {{ r.status }}
+          </span>
+        </td>
+        <td>
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('request_detail', request_id=r.id) }}">Open Details</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="7" class="text-center text-secondary py-5">
+          {% if q or status != 'all' or urgency != 'all' %}
+            No requests match your active filters. <a href="{{ url_for('requests_list') }}">Clear filters</a>
+          {% else %}
+            No medicine requests yet. Create your first request.
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
